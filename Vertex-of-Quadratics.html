@@ -1,0 +1,1269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finding the Vertex of Quadratics</title>
+<!--
+  ===================================================================
+  MR. JACKSON — LEVEL-UP ACTIVITY: FINDING THE VERTEX OF QUADRATICS
+  Built from levelup-template.html. Activity id: vertex-three-forms
+  -------------------------------------------------------------------
+  Changes to the shared machinery for this activity (decided with
+  Mr. Jackson):
+   • UCLA blue (#2774AE) and gold (#FFD100) theme.
+   • A level is complete after 2 first-try problems in total
+     (a missed step means the problem doesn't count, but nothing resets).
+   • Unlocking: Levels 1–3 in order; the five standard-form method
+     levels in any order after Level 3; Vertex Master after all five.
+   • Every level earns a badge, shown on a badge shelf.
+   • Fill-in-the-blank steps (several blanks per step, true fractions),
+     and a graph beside each problem that fills in as students work.
+   • Substitution steps stay on one line (oneLine: true); the text
+     shrinks slightly on narrow screens instead of wrapping.
+   • No Canvas completion code (for now).
+  Self-contained: one file, no build step. Hosted on GitHub Pages,
+  embedded in Canvas via iframe.
+  ===================================================================
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --blue:#2774AE;      /* UCLA blue: header, buttons, the parabola */
+    --blue-dk:#005587;   /* darker blue: headings, hover */
+    --blue-xdk:#003B5C;  /* darkest blue: text on gold, outlines */
+    --gold:#FFD100;      /* UCLA gold: badges, progress, the vertex */
+    --gold-soft:#FFF5C7; /* commentary column, success panels */
+    --ink:#1A1F2B;
+    --muted:#4F5D6E;
+    --paper:#FFFFFF;
+    --mist:#EDF3F9;      /* panels, locked rows */
+    --line:#C5D4E3;
+    --good:#1E7B45;
+    --bad:#B3261E;
+    --font:"Atkinson Hyperlegible", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--font);color:var(--ink);background:var(--paper);font-size:18px;line-height:1.5}
+  button{font:inherit;cursor:pointer}
+  :focus-visible{outline:3px solid var(--gold);outline-offset:2px;box-shadow:0 0 0 2px var(--blue-xdk)}
+  sup{font-size:.7em;line-height:0}
+  sub{font-size:.7em;line-height:0}
+
+  header{background:var(--blue);color:#fff;padding:18px 20px 0;border-bottom:6px solid var(--gold)}
+  header .in{max-width:900px;margin:0 auto}
+  header h1{margin:0;font-size:1.65rem;line-height:1.2}
+  header p{margin:4px 0 14px;color:#E4EEF7;font-size:1rem}
+  .tabs{display:flex;gap:4px}
+  .tab{background:transparent;color:#E4EEF7;border:0;padding:10px 16px;border-radius:8px 8px 0 0}
+  .tab[aria-selected="true"]{background:var(--paper);color:var(--blue-dk);font-weight:700}
+
+  main{max-width:900px;margin:0 auto;padding:20px}
+  .teacher-flag{background:var(--gold);color:var(--blue-xdk);font-weight:700;padding:6px 20px;font-size:.95rem;text-align:center}
+
+  /* Badge medallions */
+  .medal{flex:0 0 auto;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;text-align:center;
+    font-weight:700;font-size:.8rem;line-height:1.05;background:var(--mist);color:#7A8797;border:3px solid var(--line)}
+  .medal .g{white-space:nowrap;display:inline-block}
+  .medal.on{background:var(--gold);color:var(--blue-xdk);border-color:var(--blue-xdk)}
+  .medal .frac .num{border-bottom-width:1.5px}
+  .shelf{background:var(--mist);border-radius:14px;padding:14px 16px 10px;margin-bottom:22px}
+  .shelf h2{font-size:1.1rem;margin:0 0 10px}
+  .shelf ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:10px 6px}
+  .shelf li{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font-size:.8rem;line-height:1.2;color:var(--muted)}
+  .shelf li.on{color:var(--blue-xdk);font-weight:700}
+  .shelf .count{font-size:.95rem;color:var(--blue-dk);margin:8px 0 0}
+
+  /* Level map */
+  .part{margin:0 0 22px}
+  .part h2{color:var(--blue-dk);font-size:1.25rem;margin:0}
+  .part .pnote{margin:0 0 10px;color:var(--muted);font-size:.95rem}
+  .levels{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+  .level-btn{width:100%;display:flex;align-items:center;gap:14px;text-align:left;
+    border:2px solid var(--blue);background:var(--paper);color:var(--blue-xdk);border-radius:12px;padding:10px 14px}
+  .level-btn:hover:not(:disabled){background:var(--mist)}
+  .level-btn:disabled{border-color:var(--line);background:var(--mist);color:#5F6C7C;cursor:not-allowed}
+  .level-btn.done{border-color:var(--blue-xdk);box-shadow:inset 7px 0 0 var(--gold)}
+  .level-name{font-weight:700}
+  .level-sub{font-size:.9rem;opacity:.9}
+
+  /* Level view */
+  .back{background:none;border:0;color:var(--blue-dk);padding:0;margin-bottom:12px;text-decoration:underline}
+  .lvhead{display:flex;gap:14px;align-items:center;margin-bottom:12px}
+  h2{color:var(--blue-dk);margin:0 0 4px;font-size:1.4rem;line-height:1.25}
+  .intro{margin:0}
+  details.example{border:2px solid var(--blue);border-radius:12px;margin-bottom:20px;overflow:hidden}
+  details.example summary{background:var(--blue);color:#fff;padding:10px 14px;font-weight:700;cursor:pointer}
+  .ex-prompt{padding:12px 14px 0;font-weight:700}
+  .ex-grid{display:grid;grid-template-columns:1.1fr 1fr;margin:12px 14px 14px;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+  .ex-grid .h{background:var(--mist);font-weight:700;padding:6px 10px;font-size:.9rem;color:var(--blue-dk)}
+  .ex-grid .w{padding:8px 10px;border-top:1px solid var(--line);font-size:1.08rem}
+  .ex-grid .n{padding:8px 10px;border-top:1px solid var(--line);background:var(--gold-soft);font-size:.95rem}
+  .ex-graph{max-width:300px;margin:0 auto 14px;padding:0 14px}
+
+  .card{border:2px solid var(--line);border-radius:12px;padding:16px}
+  .meter{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:12px;font-size:.92rem;color:var(--blue-dk)}
+  .dot{width:16px;height:16px;border-radius:50%;border:2px solid var(--blue-dk)}
+  .dot.on{background:var(--gold);border-color:var(--blue-xdk)}
+  .prompt{font-size:1.3rem;margin:0 0 12px}
+  .nw{white-space:nowrap}
+  .pgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+  #work{min-width:0}
+  .graphbox{margin:0;max-width:270px;justify-self:center;width:100%}
+  @media (min-width:900px){ .graphbox{max-width:320px} .pgrid{grid-template-columns:minmax(0,1fr) 300px} .graphbox{grid-column:2;grid-row:1;position:sticky;top:10px;align-self:start} #work{grid-column:1;grid-row:1} }
+  .graphbox svg, .ex-graph svg{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
+  .graphbox figcaption{font-size:.92rem;color:var(--muted);text-align:center;margin-top:6px;min-height:2.6em}
+  .graphbox figcaption strong{color:var(--blue-xdk)}
+  .paths{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+  .method-tag{display:inline-block;background:var(--mist);color:var(--blue-xdk);font-weight:700;border-radius:999px;padding:2px 12px;font-size:.9rem;margin-bottom:4px}
+  .step{margin:10px 0;padding:8px 12px;border-left:4px solid var(--line)}
+  .step.ok{border-left-color:var(--good)}
+  .step-label{font-weight:700;color:var(--blue-xdk);margin-bottom:6px}
+  .line{font-size:1.2rem}
+  .pre{font-size:1.2rem;margin:0 0 6px;padding-left:3px}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .act{margin-top:4px}
+  .btn{background:var(--blue);color:#fff;border:0;border-radius:8px;padding:10px 18px;font-weight:700}
+  .btn:hover{background:var(--blue-dk)}
+  .btn.alt{background:var(--paper);color:var(--blue-dk);border:2px solid var(--blue)}
+  .btn.alt:hover{background:var(--mist)}
+  .feedback{min-height:1.5em;margin-top:6px;font-weight:700}
+  .feedback.good{color:var(--good)} .feedback.bad{color:var(--bad)}
+  .hint{font-weight:400;color:var(--ink)}
+  .after{margin-top:12px;padding:10px 12px;border-radius:8px;background:var(--mist)}
+  .win{background:var(--gold-soft);border:3px solid var(--gold);border-radius:12px;padding:16px;margin-top:16px;display:flex;gap:16px;align-items:flex-start}
+  .win .medal{width:72px;height:72px;font-size:.95rem}
+  .win.final{display:block}
+
+  /* Fractions */
+  .frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;text-align:center;margin:0 .15em;line-height:1.25}
+  .frac .num{border-bottom:2px solid currentColor;padding:0 .2em 3px}
+  .frac .den{padding:3px .2em 0}
+  .line{line-height:1.5}
+  .line > *{vertical-align:middle}
+  .line .frac{line-height:1.35;margin:4px .15em}
+  .line .mathfield{margin:4px 0}
+  /* One-line steps: never wrap; inputs scale with the line so it can shrink to fit */
+  .line.oneline{white-space:nowrap;overflow-x:auto;overflow-y:hidden;padding:2px 3px}
+  .line.oneline .mathfield{min-width:2.4em;padding:2px 4px}
+  .line.oneline .mathfield input{font-size:.96em}
+  .line.oneline .mathfield input.exp{font-size:.67em}
+
+  /* Exponent-box math field, sized for blanks */
+  .mathfield{display:inline-flex;align-items:flex-start;vertical-align:middle;border:2px solid var(--blue);border-radius:6px;padding:2px 6px;background:#fff;min-width:3.2em;cursor:text;line-height:1.4}
+  .mathfield input{border:0;outline:0;font:inherit;font-size:1.15rem;padding:0;min-width:1ch;background:transparent;color:var(--ink)}
+  .mathfield input.exp{font-size:.8rem;margin-top:-3px;border-bottom:2px dashed var(--blue-xdk);background:var(--gold-soft);min-width:1.5ch}
+  .mathfield input:focus{background:var(--mist)}
+  .mathfield input.exp:focus{background:var(--gold)}
+  .mathfield:focus-within{box-shadow:0 0 0 3px var(--gold)}
+  .mathfield.right{border-color:var(--good);background:#E7F4EC}
+  .mathfield.right input{color:var(--good);font-weight:700}
+  .mathfield.right input.exp{border-bottom:0;background:transparent}
+  .mathfield.wrong{border-color:var(--bad);background:#FBE9E7}
+  .mf-tip{font-size:.85rem;color:var(--muted);margin-top:4px}
+  /* Typed polynomial box (as in Factoring Challenge): type x^2, any order */
+  .mathfield.poly{padding:2px 8px}
+  .mathfield.poly input{width:9.5em;max-width:40vw}
+  .polyshow{font-size:1.15rem;font-weight:700;color:var(--good);white-space:nowrap}
+  .polyprev{font-size:.95rem;color:var(--muted);min-height:1.4em;margin-top:2px}
+  .polyprev b{color:var(--ink)}
+  .bal{display:inline-grid;grid-template-columns:auto auto auto;column-gap:.35em;row-gap:6px;align-items:center;vertical-align:middle}
+  .bal .c0{justify-self:center} .bal .c1{justify-self:center} .bal .c2{justify-self:end}
+  .echo{display:inline-block;min-width:1ch;text-align:center;font-weight:700;color:var(--blue-dk)}
+  .feedback ul{margin:4px 0 0;padding-left:1.3em;font-weight:400}
+
+  /* Graph */
+  .gr{stroke:#E3EAF2;stroke-width:1}
+  .ax{stroke:#6B7D92;stroke-width:1.6}
+  .tick{fill:#4F5D6E;font-size:12px;font-family:var(--font)}
+  .curve{stroke:var(--blue);stroke-width:3;fill:none}
+  .curve.draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1s ease-out forwards}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  .sym{stroke:var(--blue-xdk);stroke-width:2.5;stroke-dasharray:8 6}
+  .root{fill:#fff;stroke:var(--blue-dk);stroke-width:3}
+  .vtx{fill:var(--gold);stroke:var(--blue-xdk);stroke-width:2.5}
+  .vtx.pop{transform-box:fill-box;transform-origin:center;animation:pop .5s ease-out}
+  @keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.4)}100%{transform:scale(1)}}
+  .lbl{font-size:13px;font-weight:700;fill:var(--blue-xdk);paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round;font-family:var(--font)}
+  .pill{fill:var(--gold);stroke:var(--blue-xdk);stroke-width:1.5}
+  .pilltext{font-size:13px;font-weight:700;fill:var(--blue-xdk);font-family:var(--font)}
+
+  /* Teacher tab */
+  .teacher input[type=password]{font:inherit;padding:8px 10px;border:2px solid var(--blue);border-radius:6px}
+  .note{color:var(--muted);font-size:.95rem}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  @media (max-width:600px){
+    .ex-grid{grid-template-columns:1fr}
+    .ex-grid .h:nth-child(2){display:none}
+    .line{font-size:1.1rem}
+    .pre{font-size:1.1rem}
+    main{padding:16px 12px}
+    .card{padding:12px 10px}
+    .step{padding:8px 6px 8px 10px}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.curve.draw{stroke-dasharray:none;stroke-dashoffset:0}}
+</style>
+</head>
+<body>
+<header>
+  <div class="in">
+    <h1 id="title"></h1>
+    <p id="subtitle"></p>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" id="tabLevels" aria-selected="true">Levels</button>
+      <button class="tab" role="tab" id="tabTeacher" aria-selected="false">Teacher</button>
+    </div>
+  </div>
+</header>
+<div id="teacherFlag" class="teacher-flag" hidden>Teacher mode: every level is unlocked on this device.</div>
+<main id="app"></main>
+
+<script>
+/* =================================================================
+   EDIT ME (1 of 2): ACTIVITY SETTINGS
+   id must be unique per activity — it namespaces saved progress.
+   ================================================================= */
+const ACTIVITY = {
+  id: "vertex-three-forms",
+  title: "Finding the Vertex of Quadratics",
+  subtitle: "Find the vertex of a parabola from graphing form, factored form, and standard form.",
+  correctToAdvance: 2        // first-try problems (in total) needed to earn a level's badge
+};
+
+/* =================================================================
+   EDIT ME (2 of 2): LEVELS
+   Each level:
+     id, part, name, intro, requires[]  – unlock rules use level ids
+     badge {name, glyph}                – shown on the badge shelf
+     example {prompt, rows:[{work, note}], graph}
+     generate() → { prompt, graph, steps } or { prompt, graph, paths }
+   A step: { label, parts:[...], hint, show:[graph pieces to reveal], oneLine }
+     parts are strings, blanks B(answer, opts) or fractions F(num, den).
+     Numeric blanks accept any equivalent number (2.5 = 5/2).
+     Blanks with the same group can be answered in either order.
+     oneLine: true keeps the whole step on a single row.
+   Text: x^2 → superscript, r_1 → subscript, {{a|b}} → stacked fraction.
+   ================================================================= */
+const MINUS = "−", SP = " ";
+const rint = (a,b) => a + Math.floor(Math.random()*(b-a+1));
+const pick = arr => arr[Math.floor(Math.random()*arr.length)];
+const nz = (a,b) => { let v; do { v = rint(a,b); } while(v === 0); return v; };
+const clean = v => Math.round(v*1e6)/1e6;
+const N = v => { v = clean(v); return (v < 0 ? MINUS : "") + String(Math.abs(v)); };   // −3, 2.5
+const P = v => clean(v) < 0 ? `(${N(v)})` : N(v);                                        // (−3)
+function term(v, s = ""){ v = clean(v); const m = Math.abs(v);                           // " − 8x", " + 5"
+  return (v < 0 ? ` ${MINUS} ` : " + ") + (s && m === 1 ? s : N(m) + s); }
+const lead = (a, s) => a === 1 ? s : a === -1 ? MINUS + s : N(a) + s;
+function lin(r){ r = clean(r); if(r === 0) return "x"; return r > 0 ? `x ${MINUS} ${N(r)}` : `x + ${N(-r)}`; }
+function std(a,b,c){ let s = lead(a,"x^2"); if(b) s += term(b,"x"); if(c) s += term(c); return s; }
+function vform(a,h,k){ let s = lead(a, h === 0 ? "x^2" : `(${lin(h)})^2`); if(k) s += term(k); return s; }
+const fac = r => r === 0 ? "x" : `(${lin(r)})`;
+const fform = (a,r1,r2) => lead(a, fac(r1) + fac(r2));
+function linAns(r){ r = clean(r); if(r === 0) return ["x"];
+  return r > 0 ? [`x-${r}`, `-${r}+x`] : [`x+${-r}`, `${-r}+x`]; }
+function polyAns(b,c){ let s = "x^2";
+  if(b) s += (b < 0 ? "-" : "+") + (Math.abs(b) === 1 ? "" : Math.abs(b)) + "x";
+  if(c) s += (c < 0 ? "-" : "+") + Math.abs(c);
+  return [s]; }
+const B = (ans, o = {}) => ({ blank: true, ...(typeof ans === "number" ? { num: clean(ans) } : Array.isArray(ans) ? { ex: ans } : ans), ...o });
+const F = (num, den) => ({ frac: [num, den] });
+
+/* ---- typed polynomials (as in Factoring Challenge): x^2, x², or x2; any order ---- */
+function parsePoly(raw){
+  let s = String(raw).replace(/[−–—]/g,"-").replace(/\s+/g,"").replace(/X/g,"x").replace(/\*/g,"")
+            .replace(/²/g,"^2").replace(/\^\((\d)\)/g,"^$1");
+  if(/^\(.*\)$/.test(s)) s = s.slice(1,-1);
+  if(!s) return { empty: true };
+  const parts = s.match(/[+-]?[^+-]+/g);
+  if(!parts || parts.join("") !== s) return { msg: `Use only numbers, x, ^, +, and ${MINUS}.` };
+  const c = [0,0,0];
+  for(const t of parts){
+    const m = t.match(/^([+-]?)(\d*)(x(\^?2)?)?$/);
+    if(!m || (!m[2] && !m[3])) return { msg: `“${t.replace(/-/g, MINUS).replace(/\^/g, "˄")}” isn’t a term I can read.` };
+    const k = (m[1] === "-" ? -1 : 1) * (m[2] === "" ? 1 : parseInt(m[2], 10));
+    c[m[3] ? (m[4] ? 0 : 1) : 2] += k;
+  }
+  return { c };
+}
+const mono = (c, p) => p === 0 ? N(c) : (c === 1 ? "" : c === -1 ? MINUS : N(c)) + (p === 2 ? "x^2" : "x");
+const par = (c, p) => c < 0 ? `(${mono(c,p)})` : mono(c,p);
+function polyText(c){
+  const t = [[c[0],2],[c[1],1],[c[2],0]].filter(x => x[0] !== 0);
+  if(!t.length) return "0";
+  return t.map(([v,p], i) => i === 0 ? mono(v,p) : term(v, p === 2 ? "x^2" : p === 1 ? "x" : "")).join("");
+}
+const andList = arr => arr.length <= 2 ? arr.join(" and ") : arr.slice(0,-1).join(", ") + ", and " + arr[arr.length-1];
+
+/* Feedback for the GCF / a box and the polynomial box. The polynomial is
+   only diagnosed once the number out front is right (as in Factoring Challenge). */
+function gcfWhy(a, terms){
+  return val => {
+    const g = parseNum(val), list = andList(terms.filter(t => t !== 0).map(N));
+    if(isNaN(g) || !Number.isInteger(g) || g === 0) return "The GCF should be a whole number.";
+    if(Math.abs(g) === Math.abs(a)) return `Right number, wrong sign. The x^2 term is ${mono(a,2)}, so factor out ${N(a)}. That leaves just x^2 inside.`;
+    if(terms.every(t => t % g === 0)) return `${N(Math.abs(g))} goes into every term, but it isn’t the greatest common factor. Look for a larger number that divides ${list}.`;
+    return `${N(Math.abs(g))} doesn’t go into every term evenly. The GCF has to divide ${list}.`;
+  };
+}
+function aWhy(a){
+  return val => {
+    const g = parseNum(val);
+    if(!isNaN(g) && Math.abs(g) === Math.abs(a)) return `Right number, wrong sign. The x^2 term is ${mono(a,2)}, so factor out ${N(a)}.`;
+    return `a is the coefficient of the x^2 term. Factor it out of both x-terms, including its sign.`;
+  };
+}
+function polyWhy(orig, a, outsideC, who = "GCF"){
+  return (val, blanks) => {
+    if(blanks[0] && !blanks[0].ok) return "";
+    const q = parsePoly(val);
+    if(q.msg) return q.msg + "§TIP";
+    const want = orig.map(t => clean(t / a)), names = ["x^2 term","x term","number term"], pw = [2,1,0], out = [];
+    [0,1,2].forEach(i => {
+      if(clean(q.c[i]) === want[i]) return;
+      if(i === 2 && outsideC !== undefined) out.push(`Leave the number term, ${N(outsideC)}, outside the parentheses. Only the x^2 and x terms go inside.`);
+      else if(want[i] === 0) out.push(`The original has no ${names[i]}, so there shouldn’t be one inside.`);
+      else if(q.c[i] === 0) out.push(`You’re missing the ${names[i]}. The original has ${mono(orig[i],pw[i])}.`);
+      else out.push(`Check the ${names[i]}: ${N(a)} · ${par(q.c[i],pw[i])} = ${mono(clean(a*q.c[i]),pw[i])}, but the original has ${mono(orig[i],pw[i])}.`);
+    });
+    return out.length ? [`Your ${who} is right. Now check what’s inside the parentheses:`, ...out] : "";
+  };
+}
+const EQ = s => "\u27E6" + s + "\u27E7";   // ⟦ ⟧ mark an equation that must stay on one line
+
+/* ---- reusable steps ---- */
+function rootsStep(r1, r2){
+  const why = r => r === 0 ? "the factor x is 0 when x = 0" : `${lin(r)} = 0 gives x = ${N(r)}`;
+  return { label: "Find the roots. Set each factor equal to 0.",
+    parts: ["r_1 = ", B(r1,{group:"r",aria:"first root"}), SP + "r_2 = ", B(r2,{group:"r",aria:"second root"})],
+    hint: `${why(r1)}, and ${why(r2)}. Watch the sign: the root is the opposite of the number you see in the factor.`,
+    show: ["roots"] };
+}
+function midStep(r1, r2){
+  const s = clean(r1 + r2), h = clean(s/2);
+  return { label: "Find the line of symmetry. It is halfway between the roots.",
+    parts: ["x = ", F([B(r1,{group:"m",aria:"first root"}), " + ", B(r2,{group:"m",aria:"second root"})], ["2"]), " = ", B(h,{aria:"x-value of the vertex"})],
+    hint: `Add the roots: ${N(r1)} + ${P(r2)} = ${N(s)}. Then divide by 2.` +
+          (Number.isInteger(h) ? "" : " It's fine to land on a half. Type a decimal (2.5) or a fraction (5/2)."),
+    show: ["axis"] };
+}
+function subStep(a, r1, r2){
+  const h = clean((r1+r2)/2), v1 = clean(h-r1), v2 = clean(h-r2), k = clean(a*v1*v2);
+  const pre = a === 1 ? "" : N(a);
+  const fpart = r => r === 0 ? ["(", B(h,{aria:"x-value"}), ")"]
+                             : ["(", B(h,{aria:"x-value"}), (r > 0 ? ` ${MINUS} ${N(r)}` : ` + ${N(-r)}`) + ")"];
+  const show = r => r === 0 ? N(h) : `${N(h)}${r > 0 ? ` ${MINUS} ${N(r)}` : ` + ${N(-r)}`}`;
+  return { label: `Substitute x = ${N(h)} into the factored form to find y.`, oneLine: true,
+    parts: ["y = " + pre, ...fpart(r1), ...fpart(r2), " = " + pre + "(", B(v1,{aria:"first factor's value"}), ")(", B(v2,{aria:"second factor's value"}), ") = ", B(k,{aria:"y-value"})],
+    hint: `Put ${N(h)} in for x in both factors: ${show(r1)} = ${N(v1)} and ${show(r2)} = ${N(v2)}. Then multiply` +
+          (a === 1 ? "." : `, and keep the ${N(a)} out front.`) };
+}
+function vertexStep(h, k, label){
+  return { label: label || "Write the vertex.",
+    parts: ["(", B(h,{aria:"x-coordinate of the vertex"}), ", ", B(k,{aria:"y-coordinate of the vertex"}), ")"],
+    hint: "The vertex is (x, y): the x-value of the line of symmetry first, then the y-value.",
+    show: ["axis","vertex","curve","eq"] };
+}
+
+/* ---- Method 1: factor first (GCF step when a ≠ 1) ---- */
+function factorFirstSteps(a, r1, r2){
+  const bp = -(r1 + r2), cp = r1*r2, steps = [];
+  if(a !== 1) steps.push({ label: "Factor out the GCF, including its sign, so the x^2 term inside is just x^2.", oneLine: true,
+    parts: ["y = ", B(a,{aria:"GCF", why: gcfWhy(a, [a, a*bp, a*cp])}), "(",
+            B({ poly: [1, bp, cp] }, {aria:"quadratic left inside the parentheses", why: polyWhy([a, a*bp, a*cp], a)}), ")"],
+    hint: `Every coefficient divides by ${N(a)}. Divide each term by ${N(a)}` + (a < 0 ? " and watch the signs: dividing by a negative flips each sign." : ".") });
+  steps.push({ label: a === 1 ? "Factor. Find two numbers that multiply to c and add to b." : "Factor the trinomial inside the parentheses.",
+    parts: ["y = " + (a === 1 ? "" : N(a)) + "(", B(linAns(r1),{group:"f",aria:"first factor"}), ")(", B(linAns(r2),{group:"f",aria:"second factor"}), ")"],
+    hint: `Find two numbers that multiply to ${N(cp)} and add to ${N(bp)}.` });
+  steps.push(rootsStep(r1, r2), midStep(r1, r2), subStep(a, r1, r2));
+  const h = (r1+r2)/2;
+  steps.push(vertexStep(h, a*(h-r1)*(h-r2)));
+  return steps;
+}
+
+/* ---- Method 2: complete the square (b even; for a ≠ 1, b/a even) ---- */
+function squareSteps(a, b, c){
+  if(a === 1){
+    // Mr. Jackson's method: move c to the left, complete the square on the
+    // right, add the same number to the left, then move the constant back.
+    const half = b/2, sq = half*half, h = -half, L = clean(sq - c), k = -L;   // y + L = (x − h)^2
+    const left0 = "y" + term(-c), rhs = `x^2${term(b,"x")}`, leftL = L === 0 ? "y" : "y" + term(L);
+    const steps = [
+      { label: "Move the constant to the left side. Add its opposite to both sides.",
+        parts: [{ bal: { top: ["y", `${rhs}${term(c)}`],
+                         add: [["+ ", B(-c,{aria:"number added to the left side"})], ["+ ", B(-c,{aria:"number added to the right side"})]] } }],
+        hint: `The constant is ${N(c)}. Its opposite is ${N(-c)}, so put ${N(-c)} under the y and under the ${N(Math.abs(c))}.` },
+      { label: `Now ${left0} = ${rhs} + ___. Take half of b, then square it.`, oneLine: true,
+        parts: [F([B(b,{aria:"b"})], ["2"]), " = ", B(half,{aria:"half of b", id:"half"}), SP + "→" + SP + "(", { echo: "half" }, ")^2 = ", B(sq,{aria:"the square"})],
+        hint: `b is ${N(b)}. Half of ${N(b)} is ${N(half)}. Then square it: ${P(half)}^2 = ${N(sq)}.` },
+      { label: "Add that number to both sides to keep the equation balanced.", oneLine: true,
+        parts: [`${left0} + `, B(sq,{aria:"number added to the left side"}), ` = ${rhs} + `, B(sq,{aria:"number added to the right side"})],
+        hint: `Add ${N(sq)}, the number you just found, to both sides.` },
+      { label: "Combine the numbers on the left side. Factor the right side as a perfect square.",
+        parts: ["y + ", B(L,{aria:"combined number on the left side", why: leftWhy(-c, sq)}), " = (",
+                B(linAns(h),{aria:"binomial", why: () => `The number in the binomial is half of b, ${N(half)}.`}), ")^2"] }
+    ];
+    if(L !== 0) steps.push({ label: "Get y by itself. Add the opposite of the constant to both sides.", oneLine: true,
+        parts: [`${leftL} + `, B(-L,{aria:"number added to the left side"}), ` = (${lin(h)})^2 + `, B(-L,{aria:"number added to the right side"})],
+        hint: `The left side is ${leftL}. Add ${N(-L)} to both sides: ${N(L)} + ${P(-L)} = 0, which leaves y by itself.` });
+    steps.push(vertexStep(h, k, `Graphing form: y = ${vform(1,h,k)}. Write the vertex (h, k).`));
+    return steps;
+  }
+  // a ≠ 1: move c to the left, factor a out of the right side, complete the
+  // square inside, and add a·(the square) to the left to stay balanced.
+  const m = b/a, half = m/2, sq = half*half, A = clean(a*sq), L = clean(A - c), h = -half, k = -L;
+  const left0 = "y" + term(-c), inside = `x^2${term(m,"x")}`, leftL = L === 0 ? "y" : "y" + term(L);
+  const steps = [
+    { label: "Move the constant to the left side. Add its opposite to both sides.",
+      parts: [{ bal: { top: ["y", std(a,b,c)],
+                       add: [["+ ", B(-c,{aria:"number added to the left side"})], ["+ ", B(-c,{aria:"number added to the right side"})]] } }],
+      hint: `The constant is ${N(c)}. Its opposite is ${N(-c)}, so put ${N(-c)} under the y and under the ${N(Math.abs(c))}.` },
+    { label: "Factor a out of the right side. Leave a blank for the number that completes the square.", oneLine: true,
+      pre: `${left0} = ${lead(a,"x^2")}${term(b,"x")}`,
+      parts: [`${left0} = `, B(a,{aria:"a", why: aWhy(a)}), "(",
+              B({ poly: [1, m, 0] }, {aria:"what is left inside the parentheses", why: polyWhy([a, b, 0], a, undefined, "a")}), " + ___)"],
+      hint: `Divide ${lead(a,"x^2")} and ${N(b)}x by ${N(a)}.` + (a < 0 ? " Dividing by a negative flips the sign." : "") },
+    { label: `Now ${left0} = ${N(a)}(${inside} + ___). Take half of the x-coefficient inside, then square it.`, oneLine: true,
+      parts: [F([B(m,{aria:"x-coefficient inside"})], ["2"]), " = ", B(half,{aria:"half", id:"half"}), SP + "→" + SP + "(", { echo: "half" }, ")^2 = ", B(sq,{aria:"the square"})],
+      hint: `The x-coefficient inside the parentheses is ${N(m)}. Half of it is ${N(half)}. Then square it: ${P(half)}^2 = ${N(sq)}.` },
+    { label: "Add that number inside the parentheses. Add the same amount to the left side to keep the equation balanced.", oneLine: true,
+      parts: [`${left0} + `, B(A,{aria:"number added to the left side", why: balWhy(a, sq)}),
+              ` = ${N(a)}(${inside} + `, B(sq,{aria:"number added inside the parentheses", why: () => `Inside the parentheses, add the square you just found, ${N(sq)}.`}), ")"] },
+    { label: "Combine the numbers on the left side. Factor the trinomial inside the parentheses as a perfect square.", oneLine: true,
+      parts: ["y + ", B(L,{aria:"combined number on the left side", why: leftWhy(-c, A)}), ` = ${N(a)}(`,
+              B(linAns(h),{aria:"binomial", why: () => `The number in the binomial is the half you found, ${N(half)}.`}), ")^2"] }
+  ];
+  if(L !== 0) steps.push({ label: "Get y by itself. Add the opposite of the constant to both sides.", oneLine: true,
+      parts: [`${leftL} + `, B(-L,{aria:"number added to the left side"}), ` = ${N(a)}(${lin(h)})^2 + `, B(-L,{aria:"number added to the right side"})],
+      hint: `The left side is ${leftL}. Add ${N(-L)} to both sides: ${N(L)} + ${P(-L)} = 0, which leaves y by itself.` });
+  steps.push(vertexStep(h, k, `Graphing form: y = ${vform(a,h,k)}. Write the vertex (h, k).`));
+  return steps;
+}
+
+/* Feedback for the balancing steps of completing the square */
+function leftWhy(c0, added){        // left side: y + c0 + added
+  return () => `Combine the numbers on the left: ${N(c0)} + ${P(added)}.`;
+}
+function balWhy(a, sq){             // a ≠ 1: the left side gets a·sq, not sq
+  return val => {
+    const g = parseNum(val);
+    if(!isNaN(g) && Math.abs(g - sq) < 1e-9)
+      return `The ${N(sq)} is inside the parentheses, so it is multiplied by the ${N(a)} out front. How much did you really add to the right side?`;
+    return `Look at the right side. The ${N(sq)} inside the parentheses is multiplied by ${N(a)}. Add that same amount to the left side.`;
+  };
+}
+
+/* ---- Method 3: line of symmetry x = −b/(2a) ---- */
+function symmetrySteps(a, b, c){
+  const h = clean(-b/(2*a)), k = clean(a*h*h + b*h + c);
+  const ap = a === 1 ? "y = (" : a === -1 ? `y = ${MINUS}(` : `y = ${N(a)}(`;
+  const bp = (b < 0 ? ` ${MINUS} ` : " + ") + (Math.abs(b) === 1 ? "" : N(Math.abs(b))) + "(";
+  return [
+    { label: "Identify a, b, and c in y = ax^2 + bx + c.",
+      parts: ["a = ", B(a,{aria:"a"}), SP + "b = ", B(b,{aria:"b"}), SP + "c = ", B(c,{aria:"c"})],
+      hint: `Each number keeps the sign in front of it: ${MINUS} 8x means b = ${MINUS}8.` + (Math.abs(a) === 1 ? ` x^2 with no number in front means a = ${a === 1 ? "1" : MINUS + "1"}.` : "") },
+    { label: `Find the line of symmetry: x = {{${MINUS}b|2a}}.`,
+      parts: ["x = ", F([`${MINUS}(`, B(b,{aria:"b"}), ")"], ["2(", B(a,{aria:"a"}), ")"]), " = ", B(h,{aria:"x-value of the vertex"})],
+      hint: `${MINUS}(${N(b)}) = ${N(-b)} and 2(${N(a)}) = ${N(2*a)}. Now divide.`, show: ["axis"] },
+    { label: `Substitute x = ${N(h)} into standard form to find y.`, oneLine: true,
+      parts: [ap, B(h,{aria:"x-value"}), ")^2" + bp, B(h,{aria:"x-value"}), ")" + term(c) + " = ", B(k,{aria:"y-value"})],
+      hint: `Square first: ${P(h)}^2 = ${N(h*h)}. Multiply that by ${N(a)}, multiply ${N(b)} by ${P(h)}, then add ${N(c)}.` },
+    vertexStep(h, k)
+  ];
+}
+
+/* ---- random problem parameters ---- */
+function twoRoots(lo, hi, wantEven, allowZero){
+  let r1, r2;
+  do { r1 = rint(lo,hi); r2 = rint(lo,hi); }
+  while(r1 === r2 || (!allowZero && (r1 === 0 || r2 === 0)) ||
+        (wantEven !== null && (Math.abs(r1 + r2) % 2 === 0) !== wantEven));
+  return r2 === 0 ? [r2, r1] : [r1, r2];      // a root of 0 goes first: x(x − 4)
+}
+const graphOf = (a, h, k, eq, roots) => ({ a, h: clean(h), k: clean(k), eq, roots: roots || null });
+
+const METHODS = ["factor-first","factor-gcf","square-a1","square-a","symmetry"];
+
+const LEVELS = [
+  {
+    id: "graphing", part: 1, requires: [],
+    name: "Level 1: Graphing form",
+    badge: { name: "Locator Point", glyph: "(h, k)" },
+    intro: "In graphing form y = a(x − h)^2 + k, the vertex is the locator point (h, k).",
+    example: {
+      prompt: "Find the vertex of y = 2(x − 3)^2 − 5.",
+      rows: [
+        { work: "y = a(x − h)^2 + k", note: "Line the equation up with graphing form." },
+        { work: "h = 3", note: "x − 3 matches x − h, so h = 3. Not −3!" },
+        { work: "k = −5", note: "k is the number added at the end. Here it's + (−5)." },
+        { work: "Vertex: (3, −5)", note: "The vertex is the locator point (h, k)." },
+        { work: "y = (x + 4)^2 + 1 → h = −4", note: "Watch the sign: x + 4 is x − (−4)." }
+      ],
+      graph: graphOf(2, 3, -5, "y = 2(x − 3)^2 − 5")
+    },
+    generate(){
+      const a = pick([1,1,-1,2,-2,3,-3]), h = nz(-6,6), k = Math.random() < .15 ? 0 : nz(-8,8);
+      const hHint = h > 0 ? `(${lin(h)}) matches (x − h), so h = ${N(h)}.` : `(${lin(h)}) is (x − (${N(h)})), so h = ${N(h)}. h is the opposite of the sign you see.`;
+      const kHint = k === 0 ? " Nothing is added at the end, so k = 0." : ` k is the number added at the end: ${N(k)}.`;
+      return {
+        prompt: `Find the vertex of ${EQ(`y = ${vform(a,h,k)}`)}.`,
+        graph: graphOf(a, h, k, `y = ${vform(a,h,k)}`),
+        steps: [
+          { label: "Match it to y = a(x − h)^2 + k.",
+            parts: ["h = ", B(h,{aria:"h"}), SP + "k = ", B(k,{aria:"k"})], hint: hHint + kHint },
+          vertexStep(h, k, "Write the vertex (h, k).")
+        ]
+      };
+    }
+  },
+  {
+    id: "factored", part: 1, requires: ["graphing"],
+    name: "Level 2: Factored form",
+    badge: { name: "Midpoint of the Roots", glyph: "r_1 r_2" },
+    intro: "The vertex sits on the line of symmetry, halfway between the roots: x = {{r_1 + r_2|2}}.",
+    example: {
+      prompt: "Find the vertex of y = (x − 1)(x − 5).",
+      rows: [
+        { work: "r_1 = 1, r_2 = 5", note: "Set each factor equal to 0: x − 1 = 0 gives x = 1, and x − 5 = 0 gives x = 5. The roots are the x-intercepts." },
+        { work: "x = {{1 + 5|2}} = 3", note: "A parabola is symmetric, so its line of symmetry is halfway between the roots." },
+        { work: "y = (3 − 1)(3 − 5) = (2)(−2) = −4", note: "Substitute x = 3 into the factored form to get the y-value." },
+        { work: "Vertex: (3, −4)", note: "The x-value from the line of symmetry, then the y-value." }
+      ],
+      graph: graphOf(1, 3, -4, "y = (x − 1)(x − 5)", [1,5])
+    },
+    generate(){
+      const [r1, r2] = twoRoots(-7, 7, true, true), h = (r1+r2)/2, k = (h-r1)*(h-r2);
+      return { prompt: `Find the vertex of ${EQ(`y = ${fform(1,r1,r2)}`)}.`,
+        graph: graphOf(1, h, k, `y = ${fform(1,r1,r2)}`, [r1,r2]),
+        steps: [rootsStep(r1,r2), midStep(r1,r2), subStep(1,r1,r2), vertexStep(h,k)] };
+    }
+  },
+  {
+    id: "factored-half", part: 1, requires: ["factored"],
+    name: "Level 3: Factored form, halfway lands on a half",
+    badge: { name: "Halfway There", glyph: "½" },
+    intro: "Same steps. When the roots add to an odd number, the vertex's x-value ends in .5.",
+    example: {
+      prompt: "Find the vertex of y = (x + 1)(x − 4).",
+      rows: [
+        { work: "r_1 = −1, r_2 = 4", note: "x + 1 = 0 gives x = −1. x − 4 = 0 gives x = 4." },
+        { work: "x = {{−1 + 4|2}} = {{3|2}} = 1.5", note: "The roots add to 3, an odd number, so halfway is 1.5. You can type 1.5 or 3/2." },
+        { work: "y = (1.5 + 1)(1.5 − 4) = (2.5)(−2.5) = −6.25", note: "Substitute x = 1.5 into both factors, then multiply." },
+        { work: "Vertex: (1.5, −6.25)", note: "Decimals are fine here." }
+      ],
+      graph: graphOf(1, 1.5, -6.25, "y = (x + 1)(x − 4)", [-1,4])
+    },
+    generate(){
+      const [r1, r2] = twoRoots(-6, 6, false, true), h = (r1+r2)/2, k = (h-r1)*(h-r2);
+      return { prompt: `Find the vertex of ${EQ(`y = ${fform(1,r1,r2)}`)}.`,
+        graph: graphOf(1, h, k, `y = ${fform(1,r1,r2)}`, [r1,r2]),
+        steps: [rootsStep(r1,r2), midStep(r1,r2), subStep(1,r1,r2), vertexStep(h,k)] };
+    }
+  },
+  {
+    id: "factor-first", part: 2, requires: ["factored-half"],
+    name: "Method 1A: Factor first",
+    badge: { name: "Factor First", glyph: "( )( )" },
+    intro: "Factor standard form, find the roots, and then use the midpoint of the roots.",
+    example: {
+      prompt: "Find the vertex of y = x^2 − 2x − 8.",
+      rows: [
+        { work: "y = (x − 4)(x + 2)", note: "Two numbers that multiply to −8 and add to −2: −4 and 2." },
+        { work: "r_1 = 4, r_2 = −2", note: "Set each factor equal to 0." },
+        { work: "x = {{4 + (−2)|2}} = 1", note: "Halfway between the roots." },
+        { work: "y = (1 − 4)(1 + 2) = (−3)(3) = −9", note: "Substitute x = 1 into the factored form." },
+        { work: "Vertex: (1, −9)", note: "" }
+      ],
+      graph: graphOf(1, 1, -9, "y = x^2 − 2x − 8", [4,-2])
+    },
+    generate(){
+      let r1, r2;
+      do { [r1, r2] = twoRoots(-9, 9, Math.random() < .7, false); } while(Math.abs(r1*r2) > 40);
+      const b = -(r1+r2), c = r1*r2, h = (r1+r2)/2, k = (h-r1)*(h-r2);
+      return { prompt: `Find the vertex of ${EQ(`y = ${std(1,b,c)}`)}. Factor first.`,
+        graph: graphOf(1, h, k, `y = ${std(1,b,c)}`, [r1,r2]),
+        steps: factorFirstSteps(1, r1, r2) };
+    }
+  },
+  {
+    id: "factor-gcf", part: 2, requires: ["factored-half"],
+    name: "Method 1B: Factor out the GCF first",
+    badge: { name: "GCF First", glyph: "GCF" },
+    intro: "When a ≠ 1, factor out a first. Factoring out a number doesn't move the roots.",
+    example: {
+      prompt: "Find the vertex of y = 2x^2 − 8x − 10.",
+      rows: [
+        { work: "y = 2(x^2 − 4x − 5)", note: "Every term divides by 2, so factor out a = 2." },
+        { work: "y = 2(x − 5)(x + 1)", note: "Factor the trinomial: −5 and 1 multiply to −5 and add to −4." },
+        { work: "r_1 = 5, r_2 = −1", note: "The 2 out front is never 0, so it doesn't add a root." },
+        { work: "x = {{5 + (−1)|2}} = 2", note: "Halfway between the roots." },
+        { work: "y = 2(2 − 5)(2 + 1) = 2(−3)(3) = −18", note: "Keep the 2 when you substitute!" },
+        { work: "Vertex: (2, −18)", note: "" }
+      ],
+      graph: graphOf(2, 2, -18, "y = 2x^2 − 8x − 10", [5,-1])
+    },
+    generate(){
+      let a, r1, r2;
+      do { a = pick([2,2,3,-2,-3,4]); [r1, r2] = twoRoots(-5, 5, Math.random() < .7, false); }
+      while(Math.abs(a*r1*r2) > 60);
+      const b = -a*(r1+r2), c = a*r1*r2, h = (r1+r2)/2, k = a*(h-r1)*(h-r2);
+      return { prompt: `Find the vertex of ${EQ(`y = ${std(a,b,c)}`)}. Factor first.`,
+        graph: graphOf(a, h, k, `y = ${std(a,b,c)}`, [r1,r2]),
+        steps: factorFirstSteps(a, r1, r2) };
+    }
+  },
+  {
+    id: "square-a1", part: 2, requires: ["factored-half"],
+    name: "Method 2A: Complete the square (a = 1)",
+    badge: { name: "Square It", glyph: "( )^2" },
+    intro: "Move the constant, complete the square, and keep both sides balanced. Then read the vertex (h, k) from graphing form.",
+    example: {
+      prompt: "Find the vertex of y = x^2 + 6x + 5.",
+      rows: [
+        { work: "y + (−5) = x^2 + 6x + 5 + (−5)", note: "Move the constant to the left side: add −5 to both sides." },
+        { work: "y − 5 = x^2 + 6x + ___", note: "Leave a blank where the number that completes the square will go." },
+        { work: "{{6|2}} = 3 → (3)^2 = 9", note: "Take half of b, then square it." },
+        { work: "y − 5 + 9 = x^2 + 6x + 9", note: "Add 9 to both sides to keep the equation balanced." },
+        { work: "y + 4 = (x + 3)^2", note: "Left side: −5 + 9 = 4. Right side is a perfect square. The 3 is the half of b you found." },
+        { work: "y + 4 + (−4) = (x + 3)^2 + (−4)", note: "Get y by itself: add −4 to both sides." },
+        { work: "y = (x + 3)^2 − 4", note: "Graphing form. x + 3 = x − (−3), so h = −3." },
+        { work: "Vertex: (−3, −4)", note: "" }
+      ],
+      graph: graphOf(1, -3, -4, "y = x^2 + 6x + 5")
+    },
+    generate(){
+      const b = 2*nz(-6,6), c = nz(-10,10), h = -b/2, k = c - (b/2)**2;
+      return { prompt: `Find the vertex of ${EQ(`y = ${std(1,b,c)}`)} by completing the square.`,
+        graph: graphOf(1, h, k, `y = ${std(1,b,c)}`), steps: squareSteps(1, b, c) };
+    }
+  },
+  {
+    id: "square-a", part: 2, requires: ["factored-half"],
+    name: "Method 2B: Complete the square (a ≠ 1)",
+    badge: { name: "Square It: a ≠ 1", glyph: "a( )^2" },
+    intro: "Same balancing steps as 2A, but factor a out of the right side first. Then complete the square inside the parentheses.",
+    example: {
+      prompt: "Find the vertex of y = 2x^2 − 8x + 5.",
+      rows: [
+        { work: "y + (−5) = 2x^2 − 8x + 5 + (−5)", note: "Move the constant to the left side: add −5 to both sides." },
+        { work: "y − 5 = 2(x^2 − 4x + ___)", note: "Factor a = 2 out of the right side. −8 ÷ 2 = −4, which is even. Leave a blank." },
+        { work: "{{−4|2}} = −2 → (−2)^2 = 4", note: "Half of the x-coefficient inside, squared." },
+        { work: "y − 5 + 8 = 2(x^2 − 4x + 4)", note: "The 4 is inside the parentheses, so it is multiplied by 2. You really added 2 · 4 = 8 to the right side, so add 8 to the left side." },
+        { work: "y + 3 = 2(x − 2)^2", note: "Left side: −5 + 8 = 3. Right side: a perfect square. The −2 is the half you found." },
+        { work: "y + 3 + (−3) = 2(x − 2)^2 + (−3)", note: "Get y by itself: add −3 to both sides." },
+        { work: "y = 2(x − 2)^2 − 3", note: "Graphing form: h = 2 and k = −3." },
+        { work: "Vertex: (2, −3)", note: "" }
+      ],
+      graph: graphOf(2, 2, -3, "y = 2x^2 − 8x + 5")
+    },
+    generate(){
+      let a, m;
+      do { a = pick([2,-2,3,-3,4,-4]); m = 2*nz(-4,4); } while(Math.abs(a*m) > 24);
+      const b = a*m, c = nz(-12,12), h = -m/2, k = c - a*(m/2)**2;
+      return { prompt: `Find the vertex of ${EQ(`y = ${std(a,b,c)}`)} by completing the square.`,
+        graph: graphOf(a, h, k, `y = ${std(a,b,c)}`), steps: squareSteps(a, b, c) };
+    }
+  },
+  {
+    id: "symmetry", part: 2, requires: ["factored-half"],
+    name: "Method 3: Line of symmetry",
+    badge: { name: "Line of Symmetry", glyph: "{{−b|2a}}" },
+    intro: "The vertical line x = {{−b|2a}} is the line of symmetry. Its x-value is the vertex's x-value.",
+    example: {
+      prompt: "Find the vertex of y = 2x^2 − 8x + 5.",
+      rows: [
+        { work: "a = 2, b = −8, c = 5", note: "Each number keeps the sign in front of it." },
+        { work: "x = {{−(−8)|2(2)}} = {{8|4}} = 2", note: "x = 2 is the equation of the vertical line of symmetry." },
+        { work: "y = 2(2)^2 − 8(2) + 5", note: "Substitute x = 2 into standard form." },
+        { work: "y = 8 − 16 + 5 = −3", note: "Square first, then multiply, then add." },
+        { work: "Vertex: (2, −3)", note: "Same parabola as the Method 2B example, same vertex." }
+      ],
+      graph: graphOf(2, 2, -3, "y = 2x^2 − 8x + 5")
+    },
+    generate(){
+      let a, h, b;
+      do { a = pick([1,1,-1,2,-2,3,-3]); h = nz(-5,5); b = -2*a*h; } while(Math.abs(b) > 24);
+      const c = nz(-10,10), k = a*h*h + b*h + c;
+      return { prompt: `Find the vertex of ${EQ(`y = ${std(a,b,c)}`)}.`,
+        graph: graphOf(a, h, k, `y = ${std(a,b,c)}`), steps: symmetrySteps(a, b, c) };
+    }
+  },
+  {
+    id: "master", part: 3, requires: METHODS,
+    name: "Vertex Master",
+    badge: { name: "Vertex Master", glyph: "★" },
+    intro: "Choose any method. Every one of them works on these problems, and they all give the same vertex.",
+    example: {
+      prompt: "Find the vertex of y = x^2 − 4x − 12. Three ways:",
+      rows: [
+        { work: "y = (x − 6)(x + 2) → x = {{6 + (−2)|2}} = 2", note: "Factor first: the midpoint of the roots." },
+        { work: "y = (x − 2)^2 − 16", note: "Complete the square: ({{−4|2}})^2 = 4, and −4 − 12 = −16." },
+        { work: "x = {{−(−4)|2(1)}} = 2", note: "Line of symmetry: x = {{−b|2a}}." },
+        { work: "y = 2^2 − 4(2) − 12 = −16", note: "Any method: substitute to check the y-value." },
+        { work: "Vertex: (2, −16)", note: "All three methods agree." }
+      ],
+      graph: graphOf(1, 2, -16, "y = x^2 − 4x − 12", [6,-2])
+    },
+    generate(){
+      let a, r1, r2;
+      do {
+        a = pick([1,1,1,1,2,-2,3,-3]);
+        [r1, r2] = a === 1 ? twoRoots(-8, 8, true, false) : twoRoots(-5, 5, true, false);
+      } while(r1 + r2 === 0 || Math.abs(a*r1*r2) > 60);
+      const b = -a*(r1+r2), c = a*r1*r2, h = (r1+r2)/2, k = a*(h-r1)*(h-r2);
+      return { prompt: `Find the vertex of ${EQ(`y = ${std(a,b,c)}`)}.`,
+        graph: graphOf(a, h, k, `y = ${std(a,b,c)}`, [r1,r2]),
+        paths: [
+          { label: "Factor first", steps: factorFirstSteps(a, r1, r2) },
+          { label: "Complete the square", steps: squareSteps(a, b, c) },
+          { label: "Line of symmetry", steps: symmetrySteps(a, b, c) }
+        ] };
+    }
+  }
+];
+
+const PARTS = [
+  { n: 1, title: "Part 1: Graphing form and factored form", note: "Do these in order." },
+  { n: 2, title: "Part 2: Standard form, three methods", note: "These unlock after Level 3. Do them in any order." },
+  { n: 3, title: "Part 3: Put it all together", note: "Unlocks when you have all five standard-form badges." }
+];
+
+/* =================================================================
+   SHARED MACHINERY — adapted from the template for this activity
+   ================================================================= */
+const TEACHER_HASH = "07bfe79e654de8803f0a45b8df0559a19e7f6bfba1f093881dad684ddcd836e4"; // SHA-256 only; plain passphrase never stored
+const NEED = ACTIVITY.correctToAdvance;
+const KEY = s => `${ACTIVITY.id}:${s}`;
+
+/* ---- storage (always guarded) ---- */
+function load(name, fallback){
+  try { const v = localStorage.getItem(KEY(name)); return v ? JSON.parse(v) : fallback; }
+  catch(e){ return fallback; }
+}
+function save(name, value){
+  try { localStorage.setItem(KEY(name), JSON.stringify(value)); } catch(e){}
+}
+let progress = load("progress", { completed: [], counts: {} });
+if(!Array.isArray(progress.completed)) progress.completed = [];
+if(!progress.counts || typeof progress.counts !== "object") progress.counts = {};
+let teacher = load("teacher", false);
+const LV = id => LEVELS.find(l => l.id === id);
+const isDone = id => progress.completed.includes(id);
+const isUnlocked = id => teacher || LV(id).requires.every(isDone);
+const countOf = id => progress.counts[id] || 0;
+function addCorrect(id){
+  progress.counts[id] = countOf(id) + 1;
+  let earned = false;
+  if(progress.counts[id] >= NEED && !isDone(id)){ progress.completed.push(id); earned = true; }
+  save("progress", progress);
+  return earned;
+}
+
+/* ---- formatting: ^ superscript, _ subscript, {{a|b}} fraction ---- */
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function fmt(s){
+  return esc(s)
+    .replace(/\{\{([^|{}]*)\|([^{}]*)\}\}/g, '<span class="frac"><span class="num">$1</span><span class="den">$2</span></span>')
+    .replace(/\^\(([^)]*)\)/g, "<sup>$1</sup>")
+    .replace(/\^([A-Za-z0-9]+)/g, "<sup>$1</sup>")
+    .replace(/_([A-Za-z0-9]+)/g, "<sub>$1</sub>")
+    .replace(/\u27E6/g, '<span class="nw">').replace(/\u27E7/g, "</span>");
+}
+
+/* ---- answer checking ---- */
+function normTxt(s){
+  return String(s).toLowerCase().replace(/\s+/g,"").replace(/[−–—]/g,"-").replace(/[·×*]/g,"")
+    .replace(/\^\(([a-z0-9.]+)\)/g, "^$1")
+    .replace(/\+-/g,"-").replace(/-\+/g,"-").replace(/--/g,"+").replace(/^\+/,"");
+}
+function parseNum(s){
+  const t = normTxt(s).replace(/^\((.*)\)$/, "$1");
+  if(/^[+-]?(\d+(\.\d*)?|\.\d+)$/.test(t)) return Number(t);
+  const m = t.match(/^([+-]?)(\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/);
+  if(m){ const d = Number(m[3]); return d === 0 ? NaN : (m[1] === "-" ? -1 : 1) * Number(m[2]) / d; }
+  return NaN;
+}
+function blankOK(val, spec){
+  if(spec.poly){ const q = parsePoly(val); return !!q.c && q.c.every((v, i) => Math.abs(v - spec.poly[i]) < 1e-9); }
+  if(spec.num !== undefined){ const x = parseNum(val); return !isNaN(x) && Math.abs(x - spec.num) < 1e-6; }
+  const n = normTxt(val);
+  return n !== "" && spec.ex.some(a => normTxt(a) === n);
+}
+
+/* ---- exponent-box math field ----
+   Type ^ to open a raised exponent box. → (at the end) or Tab
+   leaves it. Backspace in an empty box removes it. Enter = Check. */
+function mathField(onEnter, label){
+  const wrap = document.createElement("span");
+  wrap.className = "mathfield";
+  const size = inp => inp.style.width = Math.max(inp.classList.contains("exp") ? 1.5 : 1.6, inp.value.length + .6) + "ch";
+  function seg(isExp, after){
+    const inp = document.createElement("input");
+    inp.setAttribute("autocomplete","off"); inp.setAttribute("autocapitalize","off"); inp.spellcheck = false;
+    inp.setAttribute("aria-label", isExp ? "exponent" : label);
+    if(isExp) inp.classList.add("exp");
+    after ? after.after(inp) : wrap.append(inp);
+    size(inp);
+    inp.addEventListener("input", () => {
+      wrap.classList.remove("wrong");
+      if(inp.value.includes("^")){            // mobile keyboards: catch ^ on input
+        const [l, ...r] = inp.value.split("^");
+        inp.value = l; size(inp);
+        if(!isExp){ const e = seg(true, inp); e.value = r.join(""); size(e); e.focus(); }
+        return;
+      }
+      size(inp);
+    });
+    inp.addEventListener("keydown", ev => {
+      if(ev.key === "Enter"){ ev.preventDefault(); onEnter(); return; }
+      if(ev.key === "^" && !isExp){ ev.preventDefault(); seg(true, inp).focus(); return; }
+      const atEnd = inp.selectionStart === inp.value.length;
+      if(isExp && (ev.key === "ArrowRight" && atEnd || ev.key === "Tab" && !ev.shiftKey)){
+        ev.preventDefault();
+        let next = inp.nextElementSibling;
+        if(!next || next.classList.contains("exp")) next = seg(false, inp);
+        next.focus(); next.setSelectionRange(0,0);
+        return;
+      }
+      if(ev.key === "Backspace" && inp.value === "" && inp.previousElementSibling){
+        ev.preventDefault();
+        const prev = inp.previousElementSibling; inp.remove();
+        prev.focus(); prev.setSelectionRange(prev.value.length, prev.value.length);
+      }
+    });
+    return inp;
+  }
+  const first = seg(false);
+  wrap.addEventListener("click", e => { if(e.target === wrap) wrap.lastElementChild.focus(); });
+  return {
+    el: wrap,
+    focus: () => first.focus(),
+    value: () => [...wrap.children].map(i => i.classList.contains("exp") ? (i.value ? `^(${i.value})` : "") : i.value).join(""),
+    mark: ok => { wrap.classList.toggle("right", ok); wrap.classList.toggle("wrong", !ok);
+                  if(ok) [...wrap.children].forEach(i => i.disabled = true); }
+  };
+}
+
+/* ---- typed polynomial box ----
+   One wide plain box (as in Factoring Challenge). Type x^2 for x²; the line
+   under the box shows how your answer reads. When it's right, the box turns
+   into the polynomial written with a true exponent. */
+function polyField(onEnter, label){
+  const wrap = document.createElement("span");
+  wrap.className = "mathfield poly";
+  const inp = document.createElement("input");
+  inp.type = "text"; inp.setAttribute("autocomplete","off"); inp.setAttribute("autocapitalize","off");
+  inp.spellcheck = false; inp.setAttribute("aria-label", label);
+  const shown = document.createElement("span"); shown.className = "polyshow"; shown.hidden = true;
+  wrap.append(inp, shown);
+  const prev = document.createElement("div");
+  prev.className = "polyprev"; prev.setAttribute("aria-live", "polite");
+  inp.addEventListener("input", () => {
+    wrap.classList.remove("wrong");
+    const q = parsePoly(inp.value);
+    prev.innerHTML = q.c ? `Reads as: <b class="nw">${fmt(polyText(q.c))}</b>` : "";
+  });
+  inp.addEventListener("keydown", ev => { if(ev.key === "Enter"){ ev.preventDefault(); onEnter(); } });
+  wrap.addEventListener("click", () => inp.focus());
+  return {
+    el: wrap, preview: prev,
+    focus: () => inp.focus(),
+    value: () => inp.value,
+    mark: ok => {
+      wrap.classList.toggle("right", ok); wrap.classList.toggle("wrong", !ok);
+      if(ok){ shown.innerHTML = fmt(polyText(parsePoly(inp.value).c)); shown.hidden = false; inp.hidden = true; inp.disabled = true; prev.remove(); }
+    }
+  };
+}
+
+/* ---- one-line steps: never wrap; shrink the text a little if the row is too wide ---- */
+function keepOnOneLine(el){
+  el.classList.add("oneline");
+  const fit = () => {
+    if(!el.isConnected){ window.removeEventListener("resize", fit); return; }
+    el.style.fontSize = "";
+    let fs = parseFloat(getComputedStyle(el).fontSize);
+    while(el.scrollWidth > el.clientWidth + 1 && fs > 14){ fs -= .5; el.style.fontSize = fs + "px"; }
+  };
+  el.addEventListener("input", fit);
+  window.addEventListener("resize", fit);
+  requestAnimationFrame(fit);
+}
+
+/* ---- graph ---- */
+let clipN = 0;
+function niceStep(range){ const raw = range/7; for(const s of [1,2,5,10,20,50,100]) if(s >= raw) return s; return 200; }
+function drawGraph(svg, g, show, fresh){
+  const W = 320, H = 300, m = 10;
+  const xs = [g.h, ...(g.roots || [])];
+  const span = Math.max(5, ...xs.map(x => Math.abs(x - g.h) + 1.5));
+  let x0 = Math.floor(g.h - span), x1 = Math.ceil(g.h + span);
+  if(x0 >= 0 && x0 <= 3) x0 = -1;
+  if(x1 <= 0 && x1 >= -3) x1 = 1;
+  let lo = Math.min(0, g.k), hi = Math.max(0, g.k);
+  const pad = Math.max(2, (hi - lo)*.12);
+  if(g.a > 0){ lo -= pad; hi = Math.max(hi + 2, lo + 12); } else { hi += Math.max(pad, (hi - lo)*.22); lo = Math.min(lo - 2, hi - 12); }   // room for the x = h tag above a top vertex
+  const X = x => m + (x - x0)*(W - 2*m)/(x1 - x0), Y = y => H - m - (y - lo)*(H - 2*m)/(hi - lo);
+  const f = x => g.a*(x - g.h)**2 + g.k;
+  const tx = niceStep(x1 - x0), ty = niceStep(hi - lo);
+  const gx = (x1 - x0) <= 24 ? 1 : tx, gy = (hi - lo) <= 24 ? 1 : ty;
+  const id = "clip" + (++clipN);
+  let s = `<defs><clipPath id="${id}"><rect x="${m}" y="${m}" width="${W-2*m}" height="${H-2*m}"/></clipPath></defs>`;
+  for(let x = Math.ceil(x0/gx)*gx; x <= x1; x += gx) s += `<line class="gr" x1="${X(x)}" x2="${X(x)}" y1="${m}" y2="${H-m}"/>`;
+  for(let y = Math.ceil(lo/gy)*gy; y <= hi; y += gy) s += `<line class="gr" y1="${Y(y)}" y2="${Y(y)}" x1="${m}" x2="${W-m}"/>`;
+  const axY = (lo <= 0 && hi >= 0) ? Y(0) : null, axX = (x0 <= 0 && x1 >= 0) ? X(0) : null;
+  if(axY !== null) s += `<line class="ax" x1="${m}" x2="${W-m}" y1="${axY}" y2="${axY}"/>`;
+  if(axX !== null) s += `<line class="ax" y1="${m}" y2="${H-m}" x1="${axX}" x2="${axX}"/>`;
+  const ly = axY !== null ? Math.min(axY + 15, H - 3) : H - 3;
+  for(let x = Math.ceil(x0/tx)*tx; x <= x1; x += tx) if(x !== 0 && X(x) > m + 6 && X(x) < W - m - 6)
+    s += `<text class="tick" x="${X(x)}" y="${ly}" text-anchor="middle">${N(x)}</text>`;
+  const roomLeft = axX !== null && axX - m >= 28;            // y-axis labels go left of the axis when there is room
+  const lx = axX === null ? m + 2 : roomLeft ? axX - 5 : axX + 5, anchor = roomLeft ? "end" : "start";
+  for(let y = Math.ceil(lo/ty)*ty; y <= hi; y += ty) if(y !== 0 && Y(y) > m + 34 && Y(y) < H - m - 4)
+    s += `<text class="tick" x="${lx}" y="${Y(y) + 4}" text-anchor="${anchor}">${N(y)}</text>`;
+  if(show.has("axis")){
+    const xv = X(g.h), lab = `x = ${N(g.h)}`, w = lab.length*7.6 + 14;
+    const px = Math.min(Math.max(xv - w/2, m + 2), W - m - 2 - w);
+    s += `<line class="sym" x1="${xv}" x2="${xv}" y1="${m}" y2="${H-m}"/>
+          <rect class="pill" x="${px}" y="${m + 4}" width="${w}" height="22" rx="11"/>
+          <text class="pilltext" x="${px + w/2}" y="${m + 20}" text-anchor="middle">${lab}</text>`;
+  }
+  if(show.has("curve")){
+    let d = "";
+    for(let i = 0; i <= 160; i++){ const x = x0 + (x1 - x0)*i/160; d += (i ? "L" : "M") + X(x).toFixed(1) + " " + Y(f(x)).toFixed(1); }
+    s += `<g clip-path="url(#${id})"><path class="curve${fresh.has("curve") ? " draw" : ""}" pathLength="1" d="${d}"/></g>`;
+  }
+  if(show.has("roots") && g.roots && axY !== null){
+    g.roots.forEach(r => {
+      s += `<circle class="root" cx="${X(r)}" cy="${axY}" r="6"/>
+            <text class="lbl" x="${X(r)}" y="${g.a > 0 ? axY - 12 : axY + 24}" text-anchor="middle">(${N(r)}, 0)</text>`;
+    });
+  }
+  if(show.has("vertex")){
+    const vx = X(g.h), vy = Y(g.k), right = vx < W - 110;
+    const ty2 = Math.min(Math.max(g.a > 0 ? vy + 20 : vy - 10, m + 40), H - m - 4);
+    s += `<circle class="vtx${fresh.has("vertex") ? " pop" : ""}" cx="${vx}" cy="${vy}" r="7"/>
+          <text class="lbl" x="${right ? vx + 10 : vx - 10}" y="${ty2}" text-anchor="${right ? "start" : "end"}">(${N(g.h)}, ${N(g.k)})</text>`;
+  }
+  svg.innerHTML = s;
+}
+function graphSVG(){
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 320 300");
+  svg.setAttribute("role", "img");
+  return svg;
+}
+function describeGraph(g, show){
+  const bits = ["Coordinate plane"];
+  if(show.has("roots") && g.roots) bits.push(`roots at x = ${N(g.roots[0])} and x = ${N(g.roots[1])}`);
+  if(show.has("axis")) bits.push(`dashed line of symmetry x = ${N(g.h)}`);
+  if(show.has("vertex")) bits.push(`vertex at (${N(g.h)}, ${N(g.k)})`);
+  if(show.has("curve")) bits.push(`parabola opening ${g.a > 0 ? "up" : "down"}`);
+  return bits.join(", ");
+}
+
+/* ---- badges ---- */
+const medal = (lv, on, cls = "") => `<span class="medal ${on ? "on" : ""} ${cls}" aria-hidden="true"><span class="g">${fmt(lv.badge.glyph)}</span></span>`;
+function shelfHTML(){
+  const got = LEVELS.filter(l => isDone(l.id)).length;
+  return `<section class="shelf" aria-label="Badges">
+    <h2>Your badges</h2>
+    <ul>${LEVELS.map(l => `<li class="${isDone(l.id) ? "on" : ""}">${medal(l, isDone(l.id))}<span>${fmt(l.badge.name)}${isDone(l.id) ? "" : '<span class="sr"> (not earned yet)</span>'}</span></li>`).join("")}</ul>
+    <p class="count">${got} of ${LEVELS.length} badges earned</p></section>`;
+}
+
+/* ---- views ---- */
+const app = document.getElementById("app");
+document.getElementById("title").textContent = ACTIVITY.title;
+document.getElementById("subtitle").textContent = ACTIVITY.subtitle;
+document.title = ACTIVITY.title;
+const tabL = document.getElementById("tabLevels"), tabT = document.getElementById("tabTeacher");
+tabL.onclick = () => showMap();
+tabT.onclick = () => showTeacher();
+function selectTab(t){ tabL.setAttribute("aria-selected", t === "L"); tabT.setAttribute("aria-selected", t === "T"); }
+function refreshFlag(){ document.getElementById("teacherFlag").hidden = !teacher; }
+
+function lockText(lv){
+  if(lv.part === 1) return "Finish the level above to unlock.";
+  if(lv.part === 2) return "Unlocks after Level 3.";
+  const left = METHODS.filter(id => !isDone(id)).length;
+  return `Earn ${left} more standard-form badge${left === 1 ? "" : "s"} to unlock.`;
+}
+
+function showMap(){
+  selectTab("L"); refreshFlag();
+  app.innerHTML = shelfHTML() + PARTS.map(p => `<section class="part"><h2>${esc(p.title)}</h2><p class="pnote">${esc(p.note)}</p><ul class="levels" data-part="${p.n}"></ul></section>`).join("");
+  LEVELS.forEach(lv => {
+    const ul = app.querySelector(`ul[data-part="${lv.part}"]`);
+    const li = document.createElement("li");
+    const open = isUnlocked(lv.id), done = isDone(lv.id);
+    const sub = done ? "Badge earned. Practice again anytime."
+              : open ? `${fmt(lv.intro)}${countOf(lv.id) ? ` <strong>(${countOf(lv.id)} of ${NEED} done)</strong>` : ""}`
+              : esc(lockText(lv));
+    li.innerHTML = `<button class="level-btn ${done ? "done" : ""}" ${open ? "" : "disabled"}>
+      ${open || done ? medal(lv, done) : `<span class="medal" aria-hidden="true">🔒</span>`}
+      <span><span class="level-name">${fmt(lv.name)}</span><br><span class="level-sub">${sub}</span></span></button>`;
+    li.querySelector("button").onclick = () => showLevel(lv.id);
+    ul.append(li);
+  });
+}
+
+function showLevel(id){
+  selectTab("L"); refreshFlag();
+  const lv = LV(id);
+  app.innerHTML = `
+    <button class="back">Back to levels</button>
+    <div class="lvhead">${medal(lv, isDone(id))}<div><h2>${fmt(lv.name)}</h2><p class="intro">${fmt(lv.intro)}</p></div></div>
+    <details class="example" ${isDone(id) ? "" : "open"}>
+      <summary>Worked example</summary>
+      <div class="ex-prompt">${fmt(lv.example.prompt)}</div>
+      <div class="ex-grid"><div class="h">Work</div><div class="h">Commentary</div>
+        ${lv.example.rows.map(r => `<div class="w">${fmt(r.work)}</div><div class="n">${fmt(r.note)}</div>`).join("")}
+      </div>
+      <div class="ex-graph"></div>
+    </details>
+    <section class="card" aria-label="Practice"><div class="meter"></div><div id="problem"></div></section>
+    <div id="winBox"></div>`;
+  app.querySelector(".back").onclick = showMap;
+  const exSvg = graphSVG(), all = new Set(["roots","axis","vertex","curve"]);
+  drawGraph(exSvg, lv.example.graph, all, new Set());
+  exSvg.setAttribute("aria-label", "Example graph: " + describeGraph(lv.example.graph, all));
+  app.querySelector(".ex-graph").append(exSvg);
+
+  const meter = app.querySelector(".meter");
+  const drawMeter = () => {
+    const c = Math.min(countOf(id), NEED);
+    meter.innerHTML = isDone(id)
+      ? `<span>Badge earned. Keep practicing as long as you like.</span>`
+      : `<span>First-try problems:</span>${Array.from({length: NEED}, (_, k) => `<span class="dot ${k < c ? "on" : ""}"></span>`).join("")}<span>${c} of ${NEED}</span>`;
+  };
+  drawMeter();
+
+  function nextProblem(){
+    const p = lv.generate();
+    const box = app.querySelector("#problem");
+    box.innerHTML = `<p class="prompt">${fmt(p.prompt)}</p>
+      <div class="pgrid"><figure class="graphbox"><figcaption></figcaption></figure><div id="work"></div></div>`;
+    const work = box.querySelector("#work"), fig = box.querySelector(".graphbox"), cap = fig.querySelector("figcaption");
+    const svg = graphSVG(); fig.prepend(svg);
+    const shown = new Set();
+    const redraw = (fresh = new Set()) => {
+      drawGraph(svg, p.graph, shown, fresh);
+      svg.setAttribute("aria-label", describeGraph(p.graph, shown));
+      cap.innerHTML = shown.has("eq")
+        ? `${fmt(p.graph.eq)}<br><strong>Vertex: (${N(p.graph.h)}, ${N(p.graph.k)})</strong>`
+        : "Your graph fills in as you work.";
+    };
+    redraw();
+    const ctx = {
+      reveal: list => { const fresh = new Set(list.filter(x => !shown.has(x))); list.forEach(x => shown.add(x)); redraw(fresh); },
+      finish: finishProblem
+    };
+    if(p.paths){
+      const choose = document.createElement("div");
+      choose.innerHTML = `<div class="step-label">Choose a method:</div><div class="paths"></div>`;
+      p.paths.forEach(path => {
+        const b = document.createElement("button");
+        b.className = "btn alt"; b.textContent = path.label;
+        b.onclick = () => {
+          choose.remove();
+          const tag = document.createElement("div"); tag.className = "method-tag"; tag.textContent = "Method: " + path.label;
+          work.append(tag);
+          runSteps(path.steps, work, ctx);
+        };
+        choose.querySelector(".paths").append(b);
+      });
+      work.append(choose);
+      choose.querySelector("button").focus();
+    } else runSteps(p.steps, work, ctx);
+  }
+
+  function renderParts(parts, el, blanks, onEnter){
+    parts.forEach(p => {
+      if(typeof p === "string"){
+        const s = document.createElement("span"); s.innerHTML = fmt(p); el.append(s);
+      } else if(p.frac){
+        const f = document.createElement("span"); f.className = "frac";
+        const nu = document.createElement("span"); nu.className = "num";
+        const de = document.createElement("span"); de.className = "den";
+        renderParts(p.frac[0], nu, blanks, onEnter); renderParts(p.frac[1], de, blanks, onEnter);
+        f.append(nu, de); el.append(f);
+      } else if(p.bal){
+        // Two rows: the equation on top, the number added to each side underneath it
+        const g = document.createElement("span"); g.className = "bal";
+        [p.bal.top[0], "=", p.bal.top[1], p.bal.add[0], "", p.bal.add[1]].forEach((c, n) => {
+          const cell = document.createElement("span"); cell.className = "bc c" + (n % 3);
+          renderParts([].concat(c), cell, blanks, onEnter); g.append(cell);
+        });
+        el.append(g);
+      } else if(p.echo){
+        // Shows what the student typed in another box (e.g. the half of b inside ( )^2)
+        const e = document.createElement("span"); e.className = "echo"; e.dataset.echo = p.echo; e.textContent = "?";
+        el.append(e);
+      } else if(p.blank){
+        const mf = p.poly ? polyField(onEnter, p.aria) : mathField(onEnter, p.aria || `blank ${blanks.length + 1}`);
+        blanks.push({ spec: p, mf, ok: false, used: false });
+        el.append(mf.el);
+      }
+    });
+  }
+
+  function runSteps(steps, container, ctx){
+    let missed = false, k = 0;
+    const doStep = () => {
+      const st = steps[k];
+      const div = document.createElement("div");
+      div.className = "step";
+      const hasPoly = st.parts.some(p => p && p.poly);
+      div.innerHTML = `<div class="step-label">${fmt(st.label)}</div>${st.pre ? `<div class="pre"><span class="nw">${fmt(st.pre)}</span></div>` : ""}<div class="line"></div>
+        <div class="row act"></div>${hasPoly ? `<div class="mf-tip">Type x<sup>2</sup> as <strong>x^2</strong> (Shift + 6, then 2). Terms can go in any order.</div>` : ""}
+        <div class="feedback" role="status" aria-live="polite"></div>`;
+      const fb = div.querySelector(".feedback");
+      const blanks = [];
+      let check;
+      const lineEl = div.querySelector(".line");
+      renderParts(st.parts, lineEl, blanks, () => check());
+      blanks.forEach(b => { if(b.mf.preview) lineEl.after(b.mf.preview); });
+      lineEl.querySelectorAll("[data-echo]").forEach(e => {
+        const src = blanks.find(b => b.spec.id === e.dataset.echo);
+        if(src) src.mf.el.addEventListener("input", () => { const v = src.mf.value().trim(); e.innerHTML = v ? fmt(v.replace(/-/g, MINUS)) : "?"; });
+      });
+      const btn = document.createElement("button");
+      btn.className = "btn"; btn.textContent = "Check";
+      check = () => {
+        const vals = blanks.map(b => b.mf.value());
+        if(blanks.some((b, i) => !b.ok && normTxt(vals[i]) === "")){
+          fb.className = "feedback bad"; fb.innerHTML = `<span class="hint">Fill in every blank, then check.</span>`;
+          return;
+        }
+        blanks.forEach((b, i) => {
+          if(b.ok) return;
+          const cands = b.spec.group ? blanks.filter(o => o.spec.group === b.spec.group) : [b];
+          const hit = cands.find(o => !o.used && blankOK(vals[i], o.spec));
+          if(hit){ hit.used = true; b.ok = true; b.mf.mark(true); } else b.mf.mark(false);
+        });
+        if(blanks.every(b => b.ok)){
+          div.classList.add("ok"); btn.remove();
+          const tip = div.querySelector(".mf-tip"); if(tip) tip.remove();
+          fb.className = "feedback good"; fb.textContent = "Correct";
+          lineEl.scrollLeft = 0;                 // show a finished one-line step from its start
+          if(st.show) ctx.reveal(st.show);
+          k++;
+          if(k < steps.length) doStep(); else ctx.finish(!missed);
+        } else {
+          missed = true;
+          fb.className = "feedback bad";
+          const msgs = [];
+          blanks.forEach((b, i) => { if(!b.ok && b.spec.why) [].concat(b.spec.why(vals[i], blanks) || []).forEach(m => msgs.push(m)); });
+          const say = t => fmt(t).replace("§TIP", ` Type x<sup>2</sup> as <strong>x^2</strong>.`);
+          fb.innerHTML = `Not yet. <span class="hint">${
+            !msgs.length ? fmt(st.hint || "Check your work and try again.")
+            : msgs.length === 1 ? say(msgs[0])
+            : say(msgs[0]) + "<ul>" + msgs.slice(1).map(m => `<li>${say(m)}</li>`).join("") + "</ul>"}</span>`;
+          const firstWrong = blanks.find(b => !b.ok); if(firstWrong) firstWrong.mf.focus();
+        }
+      };
+      btn.onclick = check;
+      div.querySelector(".act").append(btn);
+      container.append(div);
+      if(st.oneLine) keepOnOneLine(lineEl);
+      blanks[0].mf.focus();
+    };
+    doStep();
+  }
+
+  function finishProblem(clean){
+    const wasDone = isDone(id);
+    const earned = clean ? addCorrect(id) : false;
+    drawMeter();
+    const work = app.querySelector("#work");
+    const after = document.createElement("div");
+    after.className = "after";
+    after.innerHTML = clean
+      ? (wasDone ? "<strong>Correct on the first try.</strong>" : "<strong>Correct on the first try.</strong> That counts toward your badge.")
+      : "<strong>Done.</strong> A missed step means this one doesn't count toward the badge, but you don't lose anything. Try another.";
+    work.append(after);
+    if(earned) showWin();
+    const nb = document.createElement("button");
+    nb.className = "btn"; nb.textContent = clean ? "Next problem" : "Try another problem";
+    nb.style.marginTop = "10px";
+    nb.onclick = () => { app.querySelector("#winBox").innerHTML = ""; nextProblem(); };
+    work.append(nb);
+    nb.focus();
+  }
+
+  function showWin(){
+    const wb = app.querySelector("#winBox");
+    let msg = "", buttons = "";
+    if(lv.part === 1 && id !== "factored-half"){
+      const nx = LEVELS[LEVELS.indexOf(lv) + 1];
+      msg = "The next level is unlocked.";
+      buttons = `<button class="btn" data-go="${nx.id}">Go to ${fmt(nx.name)}</button>`;
+    } else if(id === "factored-half"){
+      msg = "The five standard-form methods are unlocked. Do them in any order.";
+    } else if(lv.part === 2){
+      const left = METHODS.filter(m => !isDone(m));
+      if(left.length){ msg = `${left.length} standard-form badge${left.length === 1 ? "" : "s"} left before Vertex Master unlocks.`; }
+      else { msg = "You have all five standard-form badges. Vertex Master is unlocked."; buttons = `<button class="btn" data-go="master">Go to Vertex Master</button>`; }
+    }
+    if(id === "master"){
+      wb.innerHTML = `<div class="win final" role="status"><h2>Every badge earned</h2>
+        <p>You can find the vertex from graphing form, factored form, and standard form, three different ways.</p>
+        ${shelfHTML()}<div class="row"><button class="btn alt" data-map>Back to levels</button></div></div>`;
+    } else {
+      wb.innerHTML = `<div class="win" role="status">${medal(lv, true)}<div><h2>Badge earned: ${fmt(lv.badge.name)}</h2><p style="margin:0 0 10px">${msg}</p>
+        <div class="row">${buttons}<button class="btn alt" data-map>Back to levels</button></div></div></div>`;
+    }
+    wb.querySelectorAll("[data-go]").forEach(b => b.onclick = () => showLevel(b.dataset.go));
+    wb.querySelector("[data-map]").onclick = showMap;
+  }
+
+  nextProblem();
+}
+
+async function sha256(text){
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2,"0")).join("");
+}
+
+function showTeacher(){
+  selectTab("T"); refreshFlag();
+  app.innerHTML = `<section class="teacher">
+    <h2>Teacher</h2>
+    ${teacher ? `
+      <p>Teacher mode is on. Every level is unlocked on this device only.</p>
+      <div class="row"><button class="btn" id="off">Turn off teacher mode</button>
+      <button class="btn alt" id="reset">Reset progress on this device</button></div>
+      <p class="feedback" id="msg" role="status"></p>` : `
+      <p>Enter the passphrase to unlock every level on this device.</p>
+      <div class="row"><input type="password" id="pw" aria-label="Passphrase">
+      <button class="btn" id="go">Unlock</button></div>
+      <p class="feedback" id="msg" role="status"></p>`}
+    <p class="note">Progress and badges are saved in this browser. Students on a different device or browser start fresh.</p>
+  </section>`;
+  const msg = document.getElementById("msg");
+  if(teacher){
+    document.getElementById("off").onclick = () => { teacher = false; save("teacher", false); showTeacher(); };
+    document.getElementById("reset").onclick = () => {
+      progress = { completed: [], counts: {} }; save("progress", progress);
+      msg.className = "feedback good"; msg.textContent = "Progress reset.";
+    };
+  } else {
+    const pw = document.getElementById("pw");
+    const tryUnlock = async () => {
+      try {
+        if(await sha256(pw.value.trim().toLowerCase()) === TEACHER_HASH){
+          teacher = true; save("teacher", true); showTeacher();
+        } else { msg.className = "feedback bad"; msg.textContent = "That passphrase doesn’t match."; }
+      } catch(e){ msg.className = "feedback bad"; msg.textContent = "Unlocking needs the https version of this page."; }
+    };
+    document.getElementById("go").onclick = tryUnlock;
+    pw.addEventListener("keydown", e => { if(e.key === "Enter") tryUnlock(); });
+  }
+}
+
+showMap();
+</script>
+</body>
+</html>
